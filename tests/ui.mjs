@@ -21,7 +21,7 @@ try {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
-      path: "/workspace/create" + width + ".png",
+      path: "target/screens/create" + width + ".png",
       fullPage: true,
     });
     assert(
@@ -30,6 +30,9 @@ try {
       ),
     );
   }
+  await page.click("#wallet");
+  await page.waitForSelector("#message.error", { timeout: 10000 });
+  assert.match(await page.innerText("#message"), /Varial/);
   await page.fill("#amount", "0");
   await page.click("#action");
   assert.match(await page.innerText("#message"), /amount|range/i);
