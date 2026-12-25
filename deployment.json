@@ -1,0 +1,16 @@
+{
+  "deployer": "GDF55OO7ESBHVTQZPSV7WDVX3QGWHQCMFOIKZQV6DBU4LENLEZ7KYWRR",
+  "wasmHash": "f03a7470072388b80aa3dd80379187573bd38e875de5c57c91e697688843cc2a",
+  "upload": {
+    "hash": "bd4c74911544134cb586eafbfd21ae96d32c576dec8dd1d7544c0fbf49be3ca8",
+    "ledger": 6442275,
+    "value": "f03a7470072388b80aa3dd80379187573bd38e875de5c57c91e697688843cc2a",
+    "fee": "6776472"
+  },
+  "deploy": {
+    "hash": "a0732bac4714876310c4125e9a6955d02b73117816c6d0f9f231d8d05dba8ebf",
+    "ledger": 6442276,
+    "value": "CCATX7PFOSATJNH7V3HJWUPE325ATHKFYTINK7BGZ7PNSIN33VFXVUSU",
+    "fee": "14921"
+  }
+}
