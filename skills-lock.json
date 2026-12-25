@@ -14,6 +14,13 @@
       "source": "OpenZeppelin/openzeppelin-skills",
       "sourceType": "github"
     },
+    "no-ai-design-slop": {
+      "commit": "e822e1e038c94172ed35ecf986c81249795bb7a8",
+      "computedHash": "9c83a9f3855b69dab04224cec2bfc821107d3f0d1da2f5584bdfc550807446b3",
+      "skillPath": "agent-skills/ui/no-ai-design-slop/SKILL.md",
+      "source": "MengTo/Skills",
+      "sourceType": "github"
+    },
     "review-sui-contracts": {
       "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
       "computedHash": "626e6350dce472ab439c16b56c22275e5b295dfd41b80eb3e3f7de2e6a59c939",

@@ -7,3 +7,4 @@ verify.cjs
 
 /target/
 /test_snapshots/
+/web/dist/
