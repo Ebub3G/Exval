@@ -129,3 +129,103 @@ impl Invoices {
         Ok(())
     }
 }
+
+#[contractevent]
+pub struct Paid {
+    #[topic]
+    pub id: u64,
+    pub payer: Address,
+    pub receiver: Address,
+    pub token_in: Address,
+    pub spent: i128,
+    pub delivered: i128,
+}
+
+#[contractimpl]
+impl Invoices {
+    /// Returns the actual input spent, excluding network fees.
+    pub fn pay(
+        env: Env,
+        id: u64,
+        payer: Address,
+        token_in: Address,
+        max_in: i128,
+    ) -> Result<i128, Error> {
+        let mut invoice = open(&env, id)?;
+        payer.require_auth();
+        if payer == invoice.receiver {
+            return Err(Error::SelfPayment);
+        }
+        if max_in <= 0 {
+            return Err(Error::InvalidAmount);
+        }
+        if token_in != invoice.token && token_in != Address::from_str(&env, XLM) {
+            return Err(Error::UnsupportedToken);
+        }
+
+        let output = soroban_sdk::token::Client::new(&env, &invoice.token);
+        let before = output.balance(&invoice.receiver);
+        let input = soroban_sdk::token::Client::new(&env, &token_in);
+        let available = input.balance(&payer);
+        let spent = if token_in == invoice.token {
+            if max_in < invoice.amount {
+                return Err(Error::LimitExceeded);
+            }
+            invoice.amount
+        } else {
+            swap(&env, &invoice, &payer, &token_in, max_in)?
+        };
+
+        output.transfer(&payer, &invoice.receiver, &invoice.amount);
+        if before.checked_add(invoice.amount) != Some(output.balance(&invoice.receiver))
+            || available.checked_sub(spent) != Some(input.balance(&payer))
+        {
+            return Err(Error::SettlementMismatch);
+        }
+        invoice.status = Status::Paid;
+        save(&env, id, &invoice);
+        Paid {
+            id,
+            payer,
+            receiver: invoice.receiver,
+            token_in,
+            spent,
+            delivered: invoice.amount,
+        }
+        .publish(&env);
+        Ok(spent)
+    }
+}
+
+// Soroswap debits and credits the same address. Verify the swap increased
+// the payer's USDC before forwarding it so pre-existing USDC cannot mask a shortfall.
+fn swap(
+    env: &Env,
+    invoice: &Invoice,
+    payer: &Address,
+    token_in: &Address,
+    max_in: i128,
+) -> Result<i128, Error> {
+    use soroban_sdk::{vec, IntoVal, Symbol, Vec};
+    let output = soroban_sdk::token::Client::new(env, &invoice.token);
+    let before = output.balance(payer);
+    let path = vec![env, token_in.clone(), invoice.token.clone()];
+    let amounts = env
+        .try_invoke_contract::<Vec<i128>, soroban_sdk::Error>(
+            &Address::from_str(env, ROUTER),
+            &Symbol::new(env, "swap_tokens_for_exact_tokens"),
+            (invoice.amount, max_in, path, payer.clone(), invoice.expiry).into_val(env),
+        )
+        .map_err(|_| Error::SwapFailed)?
+        .map_err(|_| Error::SettlementMismatch)?;
+    let spent = amounts.first().ok_or(Error::SettlementMismatch)?;
+    if spent <= 0
+        || spent > max_in
+        || amounts.len() != 2
+        || amounts.last() != Some(invoice.amount)
+        || before.checked_add(invoice.amount) != Some(output.balance(payer))
+    {
+        return Err(Error::SettlementMismatch);
+    }
+    Ok(spent)
+}
