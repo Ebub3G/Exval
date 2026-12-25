@@ -43,3 +43,59 @@ Amounts are integer base units with seven decimal places. Expiry is an exclusive
 - **XLM** uses Soroswap's [router](https://docs.soroswap.finance/amm/technical-reference/contracts/soroswap-router). The app calls `router_get_amounts_in` and adds 1% to the quote, rounding the allowance up to a base unit. The contract calls `swap_tokens_for_exact_tokens` with the signed cap, fixed XLM → USDC path, payer and invoice expiry.
 - The router debits and credits the payer. The contract checks the swap result and the payer's USDC increase before forwarding the exact amount to the receiver. It checks the receiver's increase and payer's input decrease before marking the invoice paid. Unspent input stays with the payer.
 - All payment operations share one invocation. The invoice contract has no administrator, withdrawal method or configurable router. It uses Soroswap's existing exact-output functionality.
+
+## Stellar Testnet deployment
+
+| Contract | Address on Stellar Expert |
+| --- | --- |
+| Exact Arrival | [`CCATX7PFOSATJNH7V3HJWUPE325ATHKFYTINK7BGZ7PNSIN33VFXVUSU`](https://stellar.expert/explorer/testnet/contract/CCATX7PFOSATJNH7V3HJWUPE325ATHKFYTINK7BGZ7PNSIN33VFXVUSU) |
+| Soroswap router | [`CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD`](https://stellar.expert/explorer/testnet/contract/CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD) |
+| Soroswap factory | [`CDP3HMUH6SMS3S7NPGNDJLULCOXXEPSHY4JKUKMBNQMATHDHWXRRJTBY`](https://stellar.expert/explorer/testnet/contract/CDP3HMUH6SMS3S7NPGNDJLULCOXXEPSHY4JKUKMBNQMATHDHWXRRJTBY) |
+| XLM / test USDC pair | [`CDVAIOYHCD4RUSLQNVFI7RIZBFT2JZMJWM4RTOLQZQXL4QAVXU5RFKDB`](https://stellar.expert/explorer/testnet/contract/CDVAIOYHCD4RUSLQNVFI7RIZBFT2JZMJWM4RTOLQZQXL4QAVXU5RFKDB) |
+| Native XLM | [`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
+| Soroswap test USDC | [`CB3TLW74NBIOT3BUWOZ3TUM6RFDF6A4GVIRUQRQZABG5KPOUL4JJOV2F`](https://stellar.expert/explorer/testnet/contract/CB3TLW74NBIOT3BUWOZ3TUM6RFDF6A4GVIRUQRQZABG5KPOUL4JJOV2F) |
+
+Deployment ledger **6,442,276**. Optimized Wasm SHA-256 `f03a7470072388b80aa3dd80379187573bd38e875de5c57c91e697688843cc2a`.
+
+See the [deployment record](deployment.json), [Soroswap deployment manifest](https://github.com/soroswap/core/blob/main/public/testnet.contracts.json) and [token list](https://github.com/soroswap/core/blob/main/public/tokens.json). The addresses above identify the tested deployment on 25 December 2026.
+
+## Transaction evidence
+
+All links below are testnet transaction hashes. The standalone proof predates the invoice deployment.
+
+| Operation | Transaction |
+| --- | --- |
+| Standalone exact-output swap | [`48093fe5206322b6084ffea7160476af0aa54b21764909ca0fac8baf9ad23b55`](https://stellar.expert/explorer/testnet/tx/48093fe5206322b6084ffea7160476af0aa54b21764909ca0fac8baf9ad23b55) |
+| Upload Wasm | [`bd4c74911544134cb586eafbfd21ae96d32c576dec8dd1d7544c0fbf49be3ca8`](https://stellar.expert/explorer/testnet/tx/bd4c74911544134cb586eafbfd21ae96d32c576dec8dd1d7544c0fbf49be3ca8) |
+| Deploy contract | [`a0732bac4714876310c4125e9a6955d02b73117816c6d0f9f231d8d05dba8ebf`](https://stellar.expert/explorer/testnet/tx/a0732bac4714876310c4125e9a6955d02b73117816c6d0f9f231d8d05dba8ebf) |
+| Acquire test USDC for #1 | [`29b78422480170d78059e9f4767c93d89b074f9c1512ed531377ca55caaf2696`](https://stellar.expert/explorer/testnet/tx/29b78422480170d78059e9f4767c93d89b074f9c1512ed531377ca55caaf2696) |
+| Acquire test USDC for #3 | [`897cbb1124ce8891179303a3a3a722c5dd447a1a89a39e17e8fbb3584857ae6b`](https://stellar.expert/explorer/testnet/tx/897cbb1124ce8891179303a3a3a722c5dd447a1a89a39e17e8fbb3584857ae6b) |
+| Acquire test USDC for #5 | [`a0fded8041635d80dfa84b280403fe5a99d0ddb269b61e4103374e32e93395b3`](https://stellar.expert/explorer/testnet/tx/a0fded8041635d80dfa84b280403fe5a99d0ddb269b61e4103374e32e93395b3) |
+
+| Invoice | Payer spent, excluding fee | Received in test USDC | Test |
+| --- | ---: | ---: | --- |
+| #1 | 500 USDC | 500 | Direct transfer |
+| #2 | 4,303.4176926 XLM | 500 | Exact-output swap |
+| #3 | 1 USDC | 1 | App transaction code |
+| #4 | 8.4710177 XLM | 1 | App transaction code |
+| #5 | 1 USDC | 1 | Browser and QR |
+| #6 | 8.4720952 XLM | 1 | Browser and QR |
+
+For #2 the signed cap was 4,346.4518696 XLM. The payer retained 43.0341770 XLM of the allowance and paid a separate 0.0021561 XLM network fee. The receiver's USDC balance rose from 500 to 1,000. The payer held zero USDC before and after this payment.
+
+| Invoice | Action | Transaction |
+| --- | --- | --- |
+| #1 | Created | [`5b466a4fefe93cb3362237be4b1dc8bdcccd065f18e73d91fc60637ab2c218c4`](https://stellar.expert/explorer/testnet/tx/5b466a4fefe93cb3362237be4b1dc8bdcccd065f18e73d91fc60637ab2c218c4) |
+| #1 | Paid | [`d01cd1853ff96d2515b285ac4a14d8d439cd21777c9cd509865df26a07f6c626`](https://stellar.expert/explorer/testnet/tx/d01cd1853ff96d2515b285ac4a14d8d439cd21777c9cd509865df26a07f6c626) |
+| #2 | Created | [`980194f78975008ace7ff01c044bfc7c24e4fbcd77c7b1f851cdff3e5f74a41b`](https://stellar.expert/explorer/testnet/tx/980194f78975008ace7ff01c044bfc7c24e4fbcd77c7b1f851cdff3e5f74a41b) |
+| #2 | Paid | [`aeebf1c6722315bac37d125094f43933b3459f27c112afbc893f5cc71516a099`](https://stellar.expert/explorer/testnet/tx/aeebf1c6722315bac37d125094f43933b3459f27c112afbc893f5cc71516a099) |
+| #3 | Created | [`e7120eebed9e5595ad65a7afde1313cfc4dd431cc881e88fd1c24a3f14642051`](https://stellar.expert/explorer/testnet/tx/e7120eebed9e5595ad65a7afde1313cfc4dd431cc881e88fd1c24a3f14642051) |
+| #3 | Paid | [`2f281a9433444081b1420ce3f0915a8fb7b41736da4d8dda3268201c343e150f`](https://stellar.expert/explorer/testnet/tx/2f281a9433444081b1420ce3f0915a8fb7b41736da4d8dda3268201c343e150f) |
+| #4 | Created | [`21d1df5422b5f733c2c0108fc75ac984910409bba888434ce1fb417e9f8f25dd`](https://stellar.expert/explorer/testnet/tx/21d1df5422b5f733c2c0108fc75ac984910409bba888434ce1fb417e9f8f25dd) |
+| #4 | Paid | [`e5fc65162986a69d1cf3a81cfebc2deb1552e4e2e53c91cbdaf59b4bb77196dc`](https://stellar.expert/explorer/testnet/tx/e5fc65162986a69d1cf3a81cfebc2deb1552e4e2e53c91cbdaf59b4bb77196dc) |
+| #5 | Created | [`0b6e3107eec256b34e18d1603eddd2cad639d71da0e7ac0e8f8db5bfe5e64d73`](https://stellar.expert/explorer/testnet/tx/0b6e3107eec256b34e18d1603eddd2cad639d71da0e7ac0e8f8db5bfe5e64d73) |
+| #5 | Paid | [`a927ac6265ea40d397d3cb957f6016ff9928a02113c1d1b00c38049f47b6f64f`](https://stellar.expert/explorer/testnet/tx/a927ac6265ea40d397d3cb957f6016ff9928a02113c1d1b00c38049f47b6f64f) |
+| #6 | Created | [`e5352283f18d3adc49269bdf2552250b51e562d2d7423a3751c3416468e5cb73`](https://stellar.expert/explorer/testnet/tx/e5352283f18d3adc49269bdf2552250b51e562d2d7423a3751c3416468e5cb73) |
+| #6 | Paid | [`b9d62a44ee282bd4f885a0dfc097e8fb14ede6c8c1825eaf7bc001662deb55da`](https://stellar.expert/explorer/testnet/tx/b9d62a44ee282bd4f885a0dfc097e8fb14ede6c8c1825eaf7bc001662deb55da) |
+
+The [standalone proof](proof.txt), [balance snapshots](settlements.json), [app integration results](tests/live.json) and [browser receipts](tests/browser-receipts.json) preserve the observed results. The app integration balance arrays are ordered as receiver USDC, payer USDC, payer XLM. JSON amounts and fees use base units.
