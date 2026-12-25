@@ -4,3 +4,6 @@ cache/
 check.cjs
 verify.cjs
 
+
+/target/
+/test_snapshots/
