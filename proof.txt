@@ -1,0 +1,11 @@
+Stellar testnet, ledger 6442156, SUCCESS
+48093fe5206322b6084ffea7160476af0aa54b21764909ca0fac8baf9ad23b55
+Friendbot-funded ephemeral account GBMUM527IMZAZPR2RLEJ73TOTCCLMK5EYUHVOLJ5VM5VISBZTVXDL3SH
+XLM quoted and spent 84929723 base units excluding network fees, cap 85779021
+Soroswap test USDC balance 0 -> 10000000 base units (7 decimals)
+Router and factory Wasm hashes matched addresses.json.
+Sources
+https://docs.soroswap.finance/amm/technical-reference/contracts/soroswap-router
+https://github.com/soroswap/core/blob/main/public/testnet.contracts.json
+https://github.com/soroswap/core/blob/main/public/tokens.json (filtered to XLM and USDC)
+Run npm ci then node proof.cjs to submit a fresh testnet swap. No wallet secret is saved.
