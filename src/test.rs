@@ -262,21 +262,27 @@ fn invalid_amounts_assets_and_self_payment() {
 }
 
 #[test]
-fn missing_authorization_and_insufficient_funds() {
+fn missing_authorization_with_sufficient_funds() {
     let f = Fixture::new();
-    let id = f.create(3 * AMOUNT);
+    let id = f.create(AMOUNT);
     let before = f.balances();
     f.e.set_auths(&[]);
     assert!(f
         .client()
         .try_create_invoice(&f.receiver, &f.usd, &AMOUNT, &EXPIRY)
         .is_err());
-    assert!(f
-        .client()
-        .try_pay(&id, &f.payer, &f.usd, &(3 * AMOUNT))
-        .is_err());
+    assert!(f.client().try_pay(&id, &f.payer, &f.usd, &AMOUNT).is_err());
     assert_eq!(f.balances(), before);
+    assert_eq!(f.client().get_invoice(&id).status, Status::Open);
     f.e.mock_all_auths();
+    assert_eq!(f.client().pay(&id, &f.payer, &f.usd, &AMOUNT), AMOUNT);
+}
+
+#[test]
+fn insufficient_payer_balance() {
+    let f = Fixture::new();
+    let id = f.create(3 * AMOUNT);
+    let before = f.balances();
     assert!(f
         .client()
         .try_pay(&id, &f.payer, &f.usd, &(3 * AMOUNT))
