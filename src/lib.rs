@@ -163,9 +163,9 @@ impl Invoices {
             return Err(Error::UnsupportedToken);
         }
 
-        let output = soroban_sdk::token::Client::new(&env, &invoice.token);
+        let output = soroban_sdk::token::TokenClient::new(&env, &invoice.token);
         let before = output.balance(&invoice.receiver);
-        let input = soroban_sdk::token::Client::new(&env, &token_in);
+        let input = soroban_sdk::token::TokenClient::new(&env, &token_in);
         let available = input.balance(&payer);
         let spent = if token_in == invoice.token {
             if max_in < invoice.amount {
@@ -207,7 +207,7 @@ fn swap(
     max_in: i128,
 ) -> Result<i128, Error> {
     use soroban_sdk::{vec, IntoVal, Symbol, Vec};
-    let output = soroban_sdk::token::Client::new(env, &invoice.token);
+    let output = soroban_sdk::token::TokenClient::new(env, &invoice.token);
     let before = output.balance(payer);
     let path = vec![env, token_in.clone(), invoice.token.clone()];
     let amounts = env
@@ -229,3 +229,6 @@ fn swap(
     }
     Ok(spent)
 }
+
+#[cfg(test)]
+mod test;
