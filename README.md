@@ -4,6 +4,8 @@
 
 Built for **Stellar Hacks: Full Orbit**. [Invoice #1](https://stellar.expert/explorer/testnet/tx/d01cd1853ff96d2515b285ac4a14d8d439cd21777c9cd509865df26a07f6c626) delivered 500 test USDC directly. [Invoice #2](https://stellar.expert/explorer/testnet/tx/aeebf1c6722315bac37d125094f43933b3459f27c112afbc893f5cc71516a099) delivered another 500 through Soroswap.
 
+[Open the public app](https://exact-arrival.workspace-473844.chatgpt.site/) · [Direct receipt](https://exact-arrival.workspace-473844.chatgpt.site/#/receipt/1) · [XLM receipt](https://exact-arrival.workspace-473844.chatgpt.site/#/receipt/2)
+
 ## Run the app
 
 Use Node.js 24 with npm from the repository root. The app already points to the deployed contract in [deployment.json](deployment.json). Reading a receipt requires internet access only.
@@ -149,5 +151,5 @@ The first script exercises the app's transaction code and checks balances. The s
 - **Testnet only.** The USDC token is a Soroswap test asset. Pool prices and fees shown here are historical test data. Only this USDC token and the fixed XLM route are supported. The UI uses a fixed 1% XLM allowance. A changed quote or depleted pool can require a retry.
 - **Wallet verification remains open.** Automated payments used disposable signing keys. The production Varial extension approval flow and physical-device wallet handoff still need a manual check.
 - **Receipts depend on RPC history.** The invoice stores status. Transaction links and payer details come from events, which can age out. Testnet resets can invalidate deployment IDs, recorded links and fixtures. There is no archival indexer or automatic restoration flow.
-- **Submission work remains.** Publish a reachable frontend and repository, verify the shared links from a second device and submit the entry. The target is 28 December 2026. The stated deadline is 29 December 2026 at 20:00 UTC.
+- **Submission work remains.** The public frontend serves both receipts. Publish the source repository, verify the wallet flow on a second device and submit the entry. The target is 28 December 2026. The stated deadline is 29 December 2026 at 20:00 UTC.
 - **Scope.** Each invoice has one receiver. Split payments are unimplemented. The contract has not undergone an independent security audit.
