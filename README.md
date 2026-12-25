@@ -99,3 +99,55 @@ For #2 the signed cap was 4,346.4518696 XLM. The payer retained 43.0341770 XLM o
 | #6 | Paid | [`b9d62a44ee282bd4f885a0dfc097e8fb14ede6c8c1825eaf7bc001662deb55da`](https://stellar.expert/explorer/testnet/tx/b9d62a44ee282bd4f885a0dfc097e8fb14ede6c8c1825eaf7bc001662deb55da) |
 
 The [standalone proof](proof.txt), [balance snapshots](settlements.json), [app integration results](tests/live.json) and [browser receipts](tests/browser-receipts.json) preserve the observed results. The app integration balance arrays are ordered as receiver USDC, payer USDC, payer XLM. JSON amounts and fees use base units.
+
+## Reproduce the checks
+
+### Contract
+
+After `npm ci`, install Rust with rustup and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli). The verified build used Rust 1.101.0, Stellar CLI 30.1.0 and Soroban SDK 30.1.0.
+
+```sh
+rustup target add wasm32v1-none
+rustup component add rustfmt clippy
+./test.sh
+cargo fmt --check
+cargo clippy --all-targets --locked -- -D warnings
+```
+
+[The runner](test.sh) fetches router, factory, pair and test token Wasm from Stellar RPC, checks the hashes in [addresses.json](addresses.json) and builds `target/wasm32v1-none/release/exact_arrival.wasm`. Tests use a local Soroban host, the native Stellar Asset Contract for XLM and a seeded local pool. The runner submits no transactions.
+
+**Results on 25 December 2026** — all 11 [cases](src/test.rs) passed in native Rust and again against optimized Wasm. Formatting and Clippy passed.
+
+| Coverage | Cases |
+| --- | --- |
+| Delivery and replay | Separate payer and receiver with exact output, direct payment with double-payment rejection |
+| Payment failures | Cap one base unit below quote, insufficient pool liquidity, insufficient payer funds, denied final delivery |
+| Authorization and validity | Missing authorization with sufficient funds, receiver-only cancellation, expiry boundary, invalid amounts/assets and self-payment |
+| Storage and events | ID increments and overflow, TTL extension and lifecycle events |
+
+The denied-delivery test grants the swap permissions but withholds the final transfer authorization. It checks the invoice is still open and balances are unchanged for both assets across the payer, receiver, pool, router and invoice contract. The retry succeeds with the missing authorization.
+
+### Browser
+
+Run `npm run build` and `npm run preview`. With the preview on port 4173, run `node tests/ui.mjs` in a second terminal. Install Chromium and set `CHROME_BIN` if it is outside `/usr/bin/chromium`. The test expects a browser without the extension and reads testnet invoice #4.
+
+The clean npm install and production build passed. Vite warned that the main JavaScript bundle exceeded 500 kB before compression. Browser checks passed at 320, 390 and 1280 pixels, including amount validation, missing-wallet feedback and receipt lookup. The separate browser payment run decoded both QR codes and opened them in a payer session. In the cloud test environment, [the test transport](tests/rpc.mjs) used Node's system certificate store for RPC requests.
+
+### Optional live tests
+
+These commands **submit testnet transactions**. Use two separate funded disposable accounts. Set `TEST_KEYS` to a private directory outside the checkout containing files named `payer` and `receiver`, each holding only its testnet secret seed. Never use mainnet secrets or put seeds in frontend variables. The app itself never needs these files.
+
+```sh
+node tests/live.mjs
+node tests/browser-live.mjs
+```
+
+The first script exercises the app's transaction code and checks balances. The second builds an isolated browser test with a signing adapter and uses port 4191. Each run creates new invoices and depends on current liquidity. Neither script requires redeployment. [The deployment script](scripts/deploy.cjs) is pinned to the recorded Wasm hash and uses a separate `deployer` key if intentionally run.
+
+## Limitations and unfinished work
+
+- **Testnet only.** The USDC token is a Soroswap test asset. Pool prices and fees shown here are historical test data. Only this USDC token and the fixed XLM route are supported. The UI uses a fixed 1% XLM allowance. A changed quote or depleted pool can require a retry.
+- **Wallet verification remains open.** Automated payments used disposable signing keys. The production Varial extension approval flow and physical-device wallet handoff still need a manual check.
+- **Receipts depend on RPC history.** The invoice stores status. Transaction links and payer details come from events, which can age out. Testnet resets can invalidate deployment IDs, recorded links and fixtures. There is no archival indexer or automatic restoration flow.
+- **Submission work remains.** Publish a reachable frontend and repository, verify the shared links from a second device and submit the entry. The target is 28 December 2026. The stated deadline is 29 December 2026 at 20:00 UTC.
+- **Scope.** Each invoice has one receiver. Split payments are unimplemented. The contract has not undergone an independent security audit.
