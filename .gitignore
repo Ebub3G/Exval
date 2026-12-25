@@ -1,0 +1,6 @@
+node_modules/
+cache/
+.agents/
+check.cjs
+verify.cjs
+tokens.json
