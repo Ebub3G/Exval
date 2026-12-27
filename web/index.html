@@ -11,7 +11,7 @@
   <body>
     <header>
       <a class="brand" href="#/"
-        ><img alt="" src="./mark.svg" />Exact Arrival</a
+        ><img width="44" height="44" alt="" src="./mark.svg" />Exact Arrival</a
       >
       <nav>
         <a href="#/find" id="find">Find invoice</a>
@@ -21,9 +21,18 @@
       </nav>
     </header>
     <main>
+      <h1 id="promise" hidden>
+        Ask for 500. <span>Receive <em>exactly</em> 500.</span>
+      </h1>
       <section class="paper" aria-label="Invoice">
-        <div id="view"></div>
-        <div id="message" role="status"></div>
+        <div id="view" tabindex="-1"></div>
+        <noscript
+          >Enable JavaScript to create or pay invoices. See the
+          <a href="https://github.com/Ebub3G/Exval#transaction-evidence"
+            >testnet payment records</a
+          >.</noscript
+        >
+        <div id="message" role="status" aria-live="polite"></div>
         <footer>
           <span class="dot"></span>Stellar Testnet <span class="sep">/</span>
           <a id="contract" target="_blank" rel="noopener"
@@ -32,9 +41,9 @@
         </footer>
       </section>
     </main>
-    <dialog>
+    <dialog aria-labelledby="wallet-title">
       <button id="close" aria-label="Close"><i data-icon="X"></i></button>
-      <h2>Wallet</h2>
+      <h2 id="wallet-title">Wallet</h2>
       <p id="account"></p>
       <button class="primary" id="disconnect">Disconnect</button>
     </dialog>
