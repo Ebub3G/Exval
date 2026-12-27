@@ -46,7 +46,7 @@ async function tab(k) {
     const tx = TransactionBuilder.fromXDR(xdr, Networks.TESTNET);
     assert.equal(tx.source, k.publicKey());
     tx.sign(k);
-    p.lastHash = tx.hash().toString("hex");
+    p.lastHash = Buffer.from(tx.hash()).toString("hex");
     return tx.toXDR();
   });
   p.on("pageerror", (e) => console.error(e.message));
