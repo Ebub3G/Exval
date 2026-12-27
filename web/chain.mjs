@@ -32,7 +32,8 @@ export function show(n) {
     .replace(/0+$/, "");
   return (n / scale).toLocaleString("en-US") + (fraction ? "." + fraction : "");
 }
-async function simulate(op, source = deployment.deployer) {
+export const assemble = rpc.assembleTransaction;
+export async function simulate(op, source = deployment.deployer) {
   const account = await server.getAccount(source);
   const tx = new TransactionBuilder(account, {
     fee: "1000",
@@ -94,6 +95,9 @@ export async function submit(source, op, sign, progress = () => {}) {
     !signed.signatures.length
   )
     throw Error("Wallet returned a different or unsigned transaction.");
+  return broadcast(signed, progress);
+}
+export async function broadcast(signed, progress) {
   progress("Confirming on Stellar…");
   const sent = await server.sendTransaction(signed);
   if (!["PENDING", "DUPLICATE"].includes(sent.status))
@@ -107,6 +111,7 @@ export async function submit(source, op, sign, progress = () => {}) {
     );
   return {
     hash: sent.hash,
+    ledger: result.ledger,
     value: scValToNative(result.returnValue),
     fee: result.resultXdr.feeCharged,
   };
