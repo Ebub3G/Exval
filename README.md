@@ -6,6 +6,10 @@ Built for **Stellar Hacks: Full Orbit**. [Invoice #1](https://stellar.expert/exp
 
 [Open the public app](https://exact-arrival.workspace-473844.chatgpt.site/) · [Direct receipt](https://exact-arrival.workspace-473844.chatgpt.site/#/receipt/1) · [XLM receipt](https://exact-arrival.workspace-473844.chatgpt.site/#/receipt/2)
 
+**Review without a wallet** · [XLM payment](https://exact-arrival.workspace-473844.chatgpt.site/#/example/xlm) · [Direct payment](https://exact-arrival.workspace-473844.chatgpt.site/#/example/usdc) · [90-second walkthrough](DEMO.md)
+
+The two examples use [recorded testnet balances](settlements.json). Compare the request with the receiver’s balance increase, then check the payer’s spending cap and separate network fee. These examples remain available after the app loads even if RPC history expires.
+
 ## Run the app
 
 Use Node.js 24 with npm from the repository root. The app already points to the deployed contract in [deployment.json](deployment.json). Reading a receipt requires internet access only.
@@ -22,7 +26,7 @@ Open the local URL Vite prints. Select **Find invoice** and enter **2** to revie
 1. Use two distinct accounts in separate browser profiles with the [Varial wallet extension](https://docs.varialwallet.com/) (formerly Freighter). Select **Stellar Testnet** and fund both accounts with test XLM using [Stellar Lab](https://lab.stellar.org/). Both need XLM for fees.
 2. As the receiver, connect the wallet, enter **1** USDC, choose an expiry and sign **Create invoice**. Copy the link or scan the QR code. A localhost link only works on the machine serving it. For another device, serve the build at a reachable HTTPS origin before creating the link.
 3. Open the link as the payer. Check the recipient and amount. Choose **XLM** to start with test XLM alone. For **USDC**, first acquire the exact test token listed below through Soroswap on testnet. Tokens with the same ticker can have different issuers or contract IDs.
-4. Review the quote and maximum spend, then sign **Pay invoice**. Check the receipt and explorer transaction. Create a fresh invoice to try the other payment path. The receiver can cancel an open invoice from its share page.
+4. Review the quote and maximum spend, then sign **Pay invoice**. The app requires a refresh after 60 seconds on an XLM quote. Check the updated maximum before proceeding. Check the receipt and explorer transaction. Create a fresh invoice to try the other payment path. The receiver can cancel an open invoice from its share page.
 
 To preview the production build, run `npm run build` followed by `npm run preview`. The static files are in `web/dist/`. Routes use URL fragments such as `#/pay/2`, so a static host can serve the app from its root without route rewrites.
 
@@ -131,9 +135,18 @@ The denied-delivery test grants the swap permissions but withholds the final tra
 
 ### Browser
 
-Run `npm run build` and `npm run preview`. With the preview on port 4173, run `node tests/ui.mjs` in a second terminal. Install Chromium and set `CHROME_BIN` if it is outside `/usr/bin/chromium`. The test expects a browser without the extension and reads testnet invoice #4.
+Run `npm run build` and `npm run preview`. With the preview on port 4173, run `node tests/ui.mjs` in a second terminal. Install Chromium and set `CHROME_BIN` if it is outside `/usr/bin/chromium`. The test expects a browser without the extension and reads testnet invoices #4 and #11. Both events must still be in RPC history.
 
-The clean npm install and production build passed. Vite warned that the main JavaScript bundle exceeded 500 kB before compression. Browser checks passed at 320, 390 and 1280 pixels, including amount validation, missing-wallet feedback and receipt lookup. The separate browser payment run decoded both QR codes and opened them in a payer session. In the cloud test environment, [the test transport](tests/rpc.mjs) used Node's system certificate store for RPC requests.
+The clean npm install and production build passed. Vite warned that the main JavaScript bundle exceeded 500 kB before compression. Browser checks passed at 320, 390 and 1280 pixels, including amount validation, missing-wallet feedback, offline payment examples and receipt lookup. The separate browser payment run decoded both QR codes and opened them in a payer session. In the cloud test environment, [the test transport](tests/rpc.mjs) used Node's system certificate store for RPC requests.
+
+On 27 December, the browser rerun used separate test signers and verified both explorer links against the signed transaction hashes. The receiver got **1 test USDC** each time. The amounts below exclude network fees.
+
+| Payment | Spent | Maximum |
+| --- | --- | --- |
+| [Direct #10](https://stellar.expert/explorer/testnet/tx/b5eacde800a6fbe9bb7ef2c1529e21102502a56d20d04cc95aaf53d1f9a1304e) | 1 USDC | 1 USDC |
+| [Swap #11](https://stellar.expert/explorer/testnet/tx/7da53860ad32decf5814679a820a6496b526a8cb59bcb708ecb350573822c2ff) | 8.6715813 XLM | 8.7582972 XLM |
+
+The XLM test waited for the quote to expire, checked that payment was disabled and requested a new quote. A separate reload test recovered the transaction links for #4 and #11, over 20,000 ledgers apart.
 
 ### Optional live tests
 
@@ -150,6 +163,6 @@ The first script exercises the app's transaction code and checks balances. The s
 
 - **Testnet only.** The USDC token is a Soroswap test asset. Pool prices and fees shown here are historical test data. Only this USDC token and the fixed XLM route are supported. The UI uses a fixed 1% XLM allowance. A changed quote or depleted pool can require a retry.
 - **Wallet verification remains open.** Automated payments used disposable signing keys. The production Varial extension approval flow and physical-device wallet handoff still need a manual check.
-- **Receipts depend on RPC history.** The invoice stores status. Transaction links and payer details come from events, which can age out. Testnet resets can invalidate deployment IDs, recorded links and fixtures. There is no archival indexer or automatic restoration flow.
+- **Receipts depend on RPC history.** The invoice stores status. The payer’s tab keeps confirmed transaction details in memory. After a reload or on another device, transaction links and payer details depend on events, which can age out. Testnet resets can invalidate deployment IDs, recorded links and fixtures. There is no archival indexer or automatic restoration flow.
 - **Submission work remains.** The public frontend serves both receipts. Verify the wallet flow on a second device and submit the entry. See the [submission review](SUBMISSION.md). The target is 28 December 2026. The stated deadline is 29 December 2026 at 20:00 UTC.
 - **Scope.** Each invoice has one receiver. Split payments are unimplemented. The contract has not undergone an independent security audit.

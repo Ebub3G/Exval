@@ -1,6 +1,6 @@
 # Exact Arrival · Full Orbit submission review
 
-Reviewed 25 December 2026. Target 28 December. Stated deadline 29 December at 20:00 UTC. No entry submitted.
+Reviewed 27 December 2026. Target 28 December. Stated deadline 29 December at 20:00 UTC. No entry submitted.
 
 ## Short pitch
 
@@ -16,12 +16,16 @@ The frontend uses Vite, the Stellar JavaScript SDK and Varial. The contract runs
 
 [Live app](https://exact-arrival.workspace-473844.chatgpt.site/) · [Direct receipt](https://exact-arrival.workspace-473844.chatgpt.site/#/receipt/1) · [XLM receipt](https://exact-arrival.workspace-473844.chatgpt.site/#/receipt/2) · [Invoice contract](https://stellar.expert/explorer/testnet/contract/CCATX7PFOSATJNH7V3HJWUPE325ATHKFYTINK7BGZ7PNSIN33VFXVUSU)
 
+## Judge walkthrough
+
+Start with the [90-second script](DEMO.md). Open [the XLM example](https://exact-arrival.workspace-473844.chatgpt.site/#/example/xlm) and use **Compare USDC payment**. The two examples read the recorded before and after balances. Use **View transaction** to inspect each hash. The live invoice pages above additionally depend on RPC availability and history.
+
 ## Artifact review
 
-- **Working product.** Both public receipt pages loaded and linked to their corresponding transactions. The XLM payment spent 4,303.4176926 XLM under a 4,346.4518696 XLM cap. The USDC payment spent 500 USDC directly. Both delivered 500 USDC. No new extension-signed transactions were confirmed.
+- **Working product.** Both public receipt pages loaded and linked to their corresponding transactions. The XLM payment spent 4,303.4176926 XLM under a 4,346.4518696 XLM cap. The USDC payment spent 500 USDC directly. Both delivered 500 USDC. The [browser rerun](README.md#browser) also verified expired quote handling and receipt hashes using test signers. Extension signing remains open.
 - **Technical approach.** Demonstrate the authorization failure after the swap in the rollback test. Explain how the invoice binds the receiver and amount. Avoid novelty claims about swaps or invoices.
 - **Market fit.** Target freelancers and vendors who reconcile a fixed invoice amount. No user research, adoption data or production liquidity claims are substantiated.
-- **Code quality.** README, build instructions, 18 transaction links, source, lockfiles and 11 tests in both native and Wasm modes are present. Testnet resets and event retention limit reproducibility. No independent audit.
+- **Code quality.** README, build instructions, linked transaction evidence, source, lockfiles and 11 tests in both native and Wasm modes are present. Testnet resets and event retention limit reproducibility. No independent audit.
 - **Missing.** Confirmed team names and roles, proof of registration and confirmation of form-specific fields. No video or deck supplied. Verify whether either is required.
 - **Category.** Payments with DeFi integration, subject to the options available in the submission form.
 
@@ -30,6 +34,8 @@ The frontend uses Vite, the Stellar JavaScript SDK and Varial. The contract runs
 1. Include the [public repository](https://github.com/Ebub3G/Exval) and the live app link in the submission (2 minutes).
 2. Confirm team details, eligibility, registration, submission route and required fields (10–15 minutes). [Rise In](https://www.risein.com/programs/stellar-hacks-full-orbit) confirms the broad Stellar scope. [Web3Voyager](https://web3voyager.com/event/stellar-hacks-full-orbit) is a secondary source for the rubric. The [DoraHacks listing](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/) could not be independently read. Treat that rubric as provisional.
 3. Use two funded, separate Stellar Testnet profiles with Varial. Give the payer the listed test USDC and XLM. Create two 1 USDC invoices, open their QR links on the payer device, sign one payment per asset, and compare both balance deltas, fee, cap and receipt hash (15–30 minutes). Never share seed phrases.
-4. Record a short walkthrough if useful or required, then review the form and submit by the target date (20–40 minutes).
+4. Use the script to record a short walkthrough if useful or required, then review the form and submit by the target date (20–40 minutes).
 
-**Internal readiness estimate** using Hackathon Submission Prep, not an organizer score. Completeness 5/10 weighted 40%, clarity 9/10 weighted 30%, impact framing 7/10 weighted 30%, total 6.8/10. This estimate predates repository publication. Team details and wallet verification remain open.
+## Scope for 28 December
+
+Recommend Payments if the form offers it. Lead with the two 500 USDC settlements and demonstrate the rejected final transfer. Hold split payments until the real-wallet check and submission are complete. Check the public links in a signed-out browser and save the submission confirmation. No organizer score or eligibility determination is available.
