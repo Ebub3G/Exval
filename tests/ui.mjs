@@ -62,6 +62,20 @@ try {
   await page.waitForSelector("#view h1", { timeout: 15000 });
   console.log(await page.innerText("main"));
   assert.match(await page.innerText("main"), /Payment receipt/);
+  // #4 and #11 are over 20,000 ledgers apart. Both links must survive
+  // navigation without access to the payer's in-memory confirmation.
+  for (const [id, hash] of [
+    ["4", "e5fc65162986a69d1cf3a81cfebc2deb1552e4e2e53c91cbdaf59b4bb77196dc"],
+    ["11", "7da53860ad32decf5814679a820a6496b526a8cb59bcb708ecb350573822c2ff"],
+  ]) {
+    await page.goto("http://127.0.0.1:4173/#/receipt/" + id);
+    await page.reload();
+    await page.waitForSelector(".success");
+    assert.equal(
+      await page.getAttribute("a.primary", "href"),
+      "https://stellar.expert/explorer/testnet/tx/" + hash,
+    );
+  }
 } finally {
   await browser.close();
 }

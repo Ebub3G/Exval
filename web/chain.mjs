@@ -116,11 +116,23 @@ export async function receipt(id) {
   const topics = [nativeToScVal("paid", { type: "symbol" }), idVal(id)].map(
     (t) => t.toXDR("base64"),
   );
-  const result = await server.getEvents({
-    startLedger: Math.max(deployment.deploy.ledger, health.oldestLedger + 10),
-    filters: [{ type: "contract", contractIds: [contract], topics: [topics] }],
-  });
-  const event = result.events.find((e) => e.inSuccessfulContractCall !== false);
+  // RPC can return an empty page after scanning 10,000 ledgers. Search
+  // newest first, with an exclusive upper bound on each older window.
+  const first = Math.max(deployment.deploy.ledger, health.oldestLedger + 10);
+  let event;
+  for (let end = health.latestLedger + 1; end > first;) {
+    const startLedger = Math.max(first, end - 10000);
+    const result = await server.getEvents({
+      startLedger,
+      ...(end <= health.latestLedger ? { endLedger: end } : {}),
+      filters: [
+        { type: "contract", contractIds: [contract], topics: [topics] },
+      ],
+    });
+    event = result.events.find((e) => e.inSuccessfulContractCall !== false);
+    if (event) break;
+    end = startLedger;
+  }
   if (!event) return null;
   const data = scValToNative(event.value);
   return {
