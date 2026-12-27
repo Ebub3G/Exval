@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fff0cf" />
+    <title>Exact Arrival · Stellar invoices</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#/"
+        ><img alt="" src="./mark.svg" />Exact Arrival</a
+      >
+      <nav>
+        <a href="#/find" id="find">Find invoice</a>
+        <button id="wallet">
+          <i data-icon="Wallet"></i><span>Connect wallet</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="paper" aria-label="Invoice">
+        <div id="view"></div>
+        <div id="message" role="status"></div>
+        <footer>
+          <span class="dot"></span>Stellar Testnet <span class="sep">/</span>
+          <a id="contract" target="_blank" rel="noopener"
+            >View contract <i data-icon="ArrowUpRight"></i
+          ></a>
+        </footer>
+      </section>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Close"><i data-icon="X"></i></button>
+      <h2>Wallet</h2>
+      <p id="account"></p>
+      <button class="primary" id="disconnect">Disconnect</button>
+    </dialog>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

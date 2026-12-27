@@ -1,0 +1,77 @@
+{
+  "setup": {
+    "hash": "897cbb1124ce8891179303a3a3a722c5dd447a1a89a39e17e8fbb3584857ae6b",
+    "ledger": 6442401,
+    "value": [
+      "84704790",
+      "10000000"
+    ],
+    "fee": "15709"
+  },
+  "USDC": {
+    "create": {
+      "hash": "e7120eebed9e5595ad65a7afde1313cfc4dd431cc881e88fd1c24a3f14642051",
+      "value": "3",
+      "fee": "382264"
+    },
+    "start": [
+      "10000000000",
+      "10000000",
+      "13844818829"
+    ],
+    "q": {
+      "cost": "10000000",
+      "max": "10000000"
+    },
+    "payment": {
+      "hash": "2f281a9433444081b1420ce3f0915a8fb7b41736da4d8dda3268201c343e150f",
+      "value": "10000000",
+      "fee": "9438"
+    },
+    "end": [
+      "10010000000",
+      "0",
+      "13844809391"
+    ],
+    "record": {
+      "hash": "2f281a9433444081b1420ce3f0915a8fb7b41736da4d8dda3268201c343e150f",
+      "spent": "10000000",
+      "asset": "USDC",
+      "payer": "GABO4BJ2VXHEPDC3IMFGBYSR6EKH3Y74PVG3O2VFZSZLCAQB47BXPQOY",
+      "delivered": "10000000"
+    }
+  },
+  "XLM": {
+    "create": {
+      "hash": "21d1df5422b5f733c2c0108fc75ac984910409bba888434ce1fb417e9f8f25dd",
+      "value": "4",
+      "fee": "382264"
+    },
+    "start": [
+      "10010000000",
+      "0",
+      "13844809391"
+    ],
+    "q": {
+      "cost": "84710177",
+      "max": "85557279"
+    },
+    "payment": {
+      "hash": "e5fc65162986a69d1cf3a81cfebc2deb1552e4e2e53c91cbdaf59b4bb77196dc",
+      "value": "84710177",
+      "fee": "21560"
+    },
+    "end": [
+      "10020000000",
+      "0",
+      "13760077654"
+    ],
+    "record": {
+      "hash": "e5fc65162986a69d1cf3a81cfebc2deb1552e4e2e53c91cbdaf59b4bb77196dc",
+      "spent": "84710177",
+      "asset": "XLM",
+      "payer": "GABO4BJ2VXHEPDC3IMFGBYSR6EKH3Y74PVG3O2VFZSZLCAQB47BXPQOY",
+      "delivered": "10000000"
+    }
+  }
+}

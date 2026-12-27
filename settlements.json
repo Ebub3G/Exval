@@ -1,0 +1,107 @@
+{
+  "contract": "CCATX7PFOSATJNH7V3HJWUPE325ATHKFYTINK7BGZ7PNSIN33VFXVUSU",
+  "payer": "GABO4BJ2VXHEPDC3IMFGBYSR6EKH3Y74PVG3O2VFZSZLCAQB47BXPQOY",
+  "receiver": "GAUWPDAY4NE2OXTUN4VP7D75RKL2DTLL7ZFRYHM23PGHASZAEC26HJ4P",
+  "units": "base units (10^7 per token), fees in stroops",
+  "initial": {
+    "payerUSD": "0",
+    "receiverUSD": "0",
+    "payerXLM": "100000000000",
+    "receiverXLM": "100000000000"
+  },
+  "setup": {
+    "hash": "29b78422480170d78059e9f4767c93d89b074f9c1512ed531377ca55caaf2696",
+    "ledger": 6442281,
+    "value": [
+      "43036111184",
+      "5000000000"
+    ],
+    "fee": "78639"
+  },
+  "funded": {
+    "payerUSD": "5000000000",
+    "receiverUSD": "0",
+    "payerXLM": "56963810177",
+    "receiverXLM": "100000000000"
+  },
+  "direct": {
+    "asset": "CB3TLW74NBIOT3BUWOZ3TUM6RFDF6A4GVIRUQRQZABG5KPOUL4JJOV2F",
+    "create": {
+      "hash": "5b466a4fefe93cb3362237be4b1dc8bdcccd065f18e73d91fc60637ab2c218c4",
+      "ledger": 6442282,
+      "value": "1",
+      "fee": "80577890"
+    },
+    "before": {
+      "payerUSD": "5000000000",
+      "receiverUSD": "0",
+      "payerXLM": "56963810177",
+      "receiverXLM": "99919422110"
+    },
+    "limit": {
+      "input": "5000000000",
+      "max": "5000000000"
+    },
+    "pay": {
+      "hash": "d01cd1853ff96d2515b285ac4a14d8d439cd21777c9cd509865df26a07f6c626",
+      "ledger": 6442283,
+      "value": "5000000000",
+      "fee": "72362"
+    },
+    "after": {
+      "payerUSD": "0",
+      "receiverUSD": "5000000000",
+      "payerXLM": "56963737815",
+      "receiverXLM": "99919422110"
+    },
+    "state": {
+      "amount": "5000000000",
+      "expiry": "1798238664",
+      "receiver": "GAUWPDAY4NE2OXTUN4VP7D75RKL2DTLL7ZFRYHM23PGHASZAEC26HJ4P",
+      "status": [
+        "Paid"
+      ],
+      "token": "CB3TLW74NBIOT3BUWOZ3TUM6RFDF6A4GVIRUQRQZABG5KPOUL4JJOV2F"
+    }
+  },
+  "swap": {
+    "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "create": {
+      "hash": "980194f78975008ace7ff01c044bfc7c24e4fbcd77c7b1f851cdff3e5f74a41b",
+      "ledger": 6442284,
+      "value": "2",
+      "fee": "382264"
+    },
+    "before": {
+      "payerUSD": "0",
+      "receiverUSD": "5000000000",
+      "payerXLM": "56963737815",
+      "receiverXLM": "99919039846"
+    },
+    "limit": {
+      "input": "43034176926",
+      "max": "43464518696"
+    },
+    "pay": {
+      "hash": "aeebf1c6722315bac37d125094f43933b3459f27c112afbc893f5cc71516a099",
+      "ledger": 6442285,
+      "value": "43034176926",
+      "fee": "21561"
+    },
+    "after": {
+      "payerUSD": "0",
+      "receiverUSD": "10000000000",
+      "payerXLM": "13929539328",
+      "receiverXLM": "99919039846"
+    },
+    "state": {
+      "amount": "5000000000",
+      "expiry": "1798238674",
+      "receiver": "GAUWPDAY4NE2OXTUN4VP7D75RKL2DTLL7ZFRYHM23PGHASZAEC26HJ4P",
+      "status": [
+        "Paid"
+      ],
+      "token": "CB3TLW74NBIOT3BUWOZ3TUM6RFDF6A4GVIRUQRQZABG5KPOUL4JJOV2F"
+    }
+  }
+}

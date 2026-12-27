@@ -1,0 +1,22 @@
+const { Operation, Address, Networks } = require('@stellar/stellar-sdk')
+const { readFileSync } = require('node:fs')
+const { createHash } = require('node:crypto')
+const assert = require('node:assert/strict')
+const { account, server, send, json } = require('./testnet.cjs')
+const digest = bytes => createHash('sha256').update(bytes).digest('hex')
+async function deploy() {
+  assert.equal((await server.getNetwork()).passphrase, Networks.TESTNET)
+  const wasm = readFileSync('target/wasm32v1-none/release/exact_arrival.wasm')
+  const hash = digest(wasm)
+  assert.equal(hash,'f03a7470072388b80aa3dd80379187573bd38e875de5c57c91e697688843cc2a')
+  const k = account('deployer')
+  const upload = await send(k,Operation.uploadContractWasm({wasm}),'upload')
+  assert.equal(Buffer.from(upload.value).toString('hex'),hash)
+  const deployer = k.publicKey()
+  const deploy = await send(k,Operation.createCustomContract({
+    address:new Address(deployer),wasmHash:Buffer.from(hash,'hex')
+  }),'deploy')
+  assert.equal(digest(await server.getContractWasmByContractId(deploy.value)),hash)
+  console.log(json({deployer,wasmHash:hash,upload:{...upload,value:hash},deploy}))
+}
+deploy().catch(e=>{console.error(e.message);process.exitCode=1})

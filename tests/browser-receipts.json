@@ -1,0 +1,40 @@
+[
+  {
+    "invoice": {
+      "amount": "10000000",
+      "expiry": "1798322271",
+      "receiver": "GAUWPDAY4NE2OXTUN4VP7D75RKL2DTLL7ZFRYHM23PGHASZAEC26HJ4P",
+      "status": "Paid",
+      "token": "CB3TLW74NBIOT3BUWOZ3TUM6RFDF6A4GVIRUQRQZABG5KPOUL4JJOV2F",
+      "id": 5
+    },
+    "receipt": {
+      "hash": "a927ac6265ea40d397d3cb957f6016ff9928a02113c1d1b00c38049f47b6f64f",
+      "spent": "10000000",
+      "asset": "USDC",
+      "payer": "GABO4BJ2VXHEPDC3IMFGBYSR6EKH3Y74PVG3O2VFZSZLCAQB47BXPQOY",
+      "delivered": "10000000"
+    },
+    "fee": "9438",
+    "ledger": 6442445
+  },
+  {
+    "invoice": {
+      "amount": "10000000",
+      "expiry": "1798322286",
+      "receiver": "GAUWPDAY4NE2OXTUN4VP7D75RKL2DTLL7ZFRYHM23PGHASZAEC26HJ4P",
+      "status": "Paid",
+      "token": "CB3TLW74NBIOT3BUWOZ3TUM6RFDF6A4GVIRUQRQZABG5KPOUL4JJOV2F",
+      "id": 6
+    },
+    "receipt": {
+      "hash": "b9d62a44ee282bd4f885a0dfc097e8fb14ede6c8c1825eaf7bc001662deb55da",
+      "spent": "84720952",
+      "asset": "XLM",
+      "payer": "GABO4BJ2VXHEPDC3IMFGBYSR6EKH3Y74PVG3O2VFZSZLCAQB47BXPQOY",
+      "delivered": "10000000"
+    },
+    "fee": "21560",
+    "ledger": 6442448
+  }
+]
