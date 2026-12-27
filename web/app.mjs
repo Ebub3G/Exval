@@ -49,7 +49,7 @@ const link = (href, label) =>
 const accountLink = (a) =>
   '<a class="mono" href="' +
   explorer +
-  "account/" +
+  (a.startsWith("C") ? "contract/" : "account/") +
   a +
   '" target="_blank" rel="noopener" title="' +
   a +
@@ -94,7 +94,11 @@ async function run(fn) {
     await fn();
     message();
   } catch (e) {
-    message(e.message || "Unable to complete request.", true);
+    const error =
+      e.name === "NotAllowedError" || e.name === "AbortError"
+        ? "Passkey cancelled or unavailable. Open the link in your usual browser and try again."
+        : e.message || "Unable to complete request.";
+    message(error, true);
   } finally {
     busy = false;
     view.inert = false;
@@ -104,8 +108,8 @@ async function run(fn) {
 }
 async function authorize() {
   if (source) return source;
-  message("Connecting to Varial…");
-  source = await connect();
+  message();
+  source = await connect(message);
   $("#wallet span").textContent = short(source);
   return source;
 }
@@ -121,13 +125,20 @@ wallet.onclick = () => {
 };
 $("#close").onclick = () => $("dialog").close();
 $("#disconnect").onclick = async () => {
+  const previous = source;
   source = "";
   $("#wallet span").textContent = "Connect wallet";
   $("dialog").close();
-  await disconnect().catch(() => {});
+  await disconnect(previous).catch(() => {});
   route();
 };
-const transact = (op) => chain.submit(source, op, sign, (t) => message(t));
+async function transact(op) {
+  if (source.startsWith("C")) {
+    const passkeys = await import("./passkeys.mjs");
+    return passkeys.submit(source, op, message);
+  }
+  return chain.submit(source, op, sign, message);
+}
 function examples() {
   return (
     '<div class="examples"><span>Paid examples</span><a href="#/example/usdc">USDC ' +

@@ -47,6 +47,29 @@
       <p id="account"></p>
       <button class="primary" id="disconnect">Disconnect</button>
     </dialog>
+    <dialog id="chooser" aria-labelledby="choose-title">
+      <form method="dialog">
+        <h2 id="choose-title">Connect a wallet</h2>
+        <p id="pass-info">
+          Use your device lock, fingerprint or face to approve invoices. New
+          wallets get 5,000 test XLM. Choose XLM for your first payment.
+        </p>
+        <button id="new-passkey" value="new" class="primary">
+          Create a passkey wallet
+        </button>
+        <button id="use-passkey" value="existing" class="secondary">
+          Use existing passkey
+        </button>
+        <p id="recovery">
+          Return with this browser profile and passkey. Clearing site data can
+          prevent access.
+        </p>
+        <button id="extension" value="extension" class="secondary">
+          Connect Varial extension
+        </button>
+        <button class="text" value="cancel">Cancel</button>
+      </form>
+    </dialog>
     <script type="module" src="./app.mjs"></script>
   </body>
 </html>

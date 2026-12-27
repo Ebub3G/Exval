@@ -51,6 +51,7 @@ try {
   await page.click(".brand");
   await page.waitForSelector("#amount");
   await page.click("#wallet");
+  await page.click("#extension");
   await page.waitForSelector("#message.error", { timeout: 10000 });
   assert.match(await page.innerText("#message"), /Varial/);
   await page.fill("#amount", "0");

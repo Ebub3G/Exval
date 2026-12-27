@@ -575,3 +575,28 @@ input,
     padding-inline: var(--size-12);
   }
 }
+#chooser [hidden] {
+  display: none;
+}
+#chooser h2 {
+  font-size: var(--size-27);
+}
+#chooser .secondary {
+  border: 1px solid var(--outline);
+  border-radius: var(--size-9);
+  padding: var(--size-14);
+  justify-content: center;
+  width: 100%;
+  margin-top: var(--size-12);
+}
+#chooser .secondary:hover {
+  background: var(--selected);
+}
+#chooser #recovery {
+  font-size: var(--size-13);
+  margin-block: var(--size-16);
+}
+#chooser {
+  max-height: 90svh;
+  overflow: auto;
+}

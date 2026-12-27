@@ -5,13 +5,33 @@ import {
   getNetwork,
   getAddress,
   signTransaction,
-  disconnect,
+  disconnect as disconnectExtension,
 } from "@stellar/varial-sdk";
 async function testnet() {
   if ((await getNetwork()).networkPassphrase !== Networks.TESTNET)
     throw Error("Switch your wallet to Stellar Testnet and reconnect.");
 }
-export async function connect() {
+export async function connect(progress) {
+  const chooser = document.querySelector("#chooser");
+  if (!window.isSecureContext || !window.PublicKeyCredential) {
+    chooser.querySelector("#pass-info").textContent =
+      "For device passkeys, open this link in Safari or Chrome over HTTPS.";
+    for (const id of ["new-passkey", "use-passkey", "recovery"])
+      document.getElementById(id).hidden = true;
+  }
+  chooser.returnValue = "cancel";
+  const choice = await new Promise((resolve) => {
+    chooser.addEventListener("close", () => resolve(chooser.returnValue), {
+      once: true,
+    });
+    chooser.showModal();
+  });
+  if (choice === "cancel") throw Error("Wallet connection cancelled.");
+  if (choice === "new" || choice === "existing") {
+    const passkeys = await import("./passkeys.mjs");
+    return passkeys.open(choice === "new", progress);
+  }
+  progress("Connecting to Varial…");
   if (!(await isConnected()).isConnected)
     throw Error(
       "Install the Varial (formerly Freighter) wallet extension and select Stellar Testnet.",
@@ -33,4 +53,8 @@ export async function sign(xdr, source) {
     throw Error("The wallet did not sign the transaction.");
   return result.signedTxXdr;
 }
-export { disconnect };
+export async function disconnect(previous) {
+  if (previous.startsWith("C"))
+    return (await import("./passkeys.mjs")).disconnect();
+  return disconnectExtension();
+}
