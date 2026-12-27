@@ -30,6 +30,26 @@ try {
       ),
     );
   }
+  await page.fill("#amount", "125");
+  assert.match(await page.innerText("#promise"), /125.*125/s);
+  await page.context().setOffline(true);
+  await page.click('a[href="#/example/xlm"]');
+  await page.waitForSelector(".delivered");
+  assert.match(
+    await page.innerText("#view"),
+    /500 USDC.*4,303.4176926 XLM.*4,346.4518696 XLM.*43.034177 XLM/s,
+  );
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  await page.screenshot({ path: "target/screens/example.png", fullPage: true });
+  await page.click('a[href="#/example/usdc"]');
+  await page.waitForSelector('a[href="#/example/xlm"]');
+  assert.match(await page.innerText("#view"), /Payer spent\s+500 USDC/);
+  await page.context().setOffline(false);
+  await page.click(".brand");
+  await page.waitForSelector("#amount");
   await page.click("#wallet");
   await page.waitForSelector("#message.error", { timeout: 10000 });
   assert.match(await page.innerText("#message"), /Varial/);
@@ -39,7 +59,7 @@ try {
   await page.click("#find");
   await page.fill("#number", "4");
   await page.click("#action");
-  await page.waitForSelector("h1", { timeout: 15000 });
+  await page.waitForSelector("#view h1", { timeout: 15000 });
   console.log(await page.innerText("main"));
   assert.match(await page.innerText("main"), /Payment receipt/);
 } finally {

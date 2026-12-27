@@ -46,6 +46,7 @@ async function tab(k) {
     const tx = TransactionBuilder.fromXDR(xdr, Networks.TESTNET);
     assert.equal(tx.source, k.publicKey());
     tx.sign(k);
+    p.lastHash = tx.hash().toString("hex");
     return tx.toXDR();
   });
   p.on("pageerror", (e) => console.error(e.message));
@@ -99,6 +100,12 @@ try {
     await r.screenshot({ path: "target/screens/share.png", fullPage: true });
     await p.goto(url);
     await p.click("#" + asset);
+    if (asset === "XLM") {
+      await p.waitForSelector("#action:enabled");
+      await p.waitForSelector("#refresh", { timeout: 75000 });
+      assert(await p.isDisabled("#action"));
+      await p.click("#refresh");
+    }
     await p.waitForSelector("#action:enabled");
     assert.match(await p.innerText("#quote"), /Maximum spend/);
     console.log(await p.innerText("#quote"));
@@ -109,7 +116,12 @@ try {
     await p.click("#action");
     await p.waitForSelector(".success");
     assert.match(await p.innerText("main"), /1 USDC/);
-    console.log(await p.getAttribute(".primary", "href"));
+    const href = await p.getAttribute(".success ~ a.primary", "href");
+    assert.equal(
+      href,
+      "https://stellar.expert/explorer/testnet/tx/" + p.lastHash,
+    );
+    console.log(href);
     await p.screenshot({ path: "target/screens/receipt.png", fullPage: true });
   }
 } catch (e) {
