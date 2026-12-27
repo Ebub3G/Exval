@@ -23,7 +23,7 @@ Open the local URL Vite prints. Select **Find invoice** and enter **2** to revie
 
 ### Try a new payment
 
-1. Use two distinct accounts in separate browser profiles with the [Varial wallet extension](https://docs.varialwallet.com/) (formerly Freighter). Select **Stellar Testnet** and fund both accounts with test XLM using [Stellar Lab](https://lab.stellar.org/). Both need XLM for fees.
+1. Use two separate browser profiles over HTTPS or localhost. Choose **Connect wallet → Create a passkey wallet**. Save the passkey and wait for deployment and 5,000 test XLM. Repeat in the other profile. Use **Use existing passkey** on subsequent visits from the same profile. Alternatively use [Varial](https://docs.varialwallet.com/) on Stellar Testnet with funded accounts.
 2. As the receiver, connect the wallet, enter **1** USDC, choose an expiry and sign **Create invoice**. Copy the link or scan the QR code. A localhost link only works on the machine serving it. For another device, serve the build at a reachable HTTPS origin before creating the link.
 3. Open the link as the payer. Check the recipient and amount. Choose **XLM** to start with test XLM alone. For **USDC**, first acquire the exact test token listed below through Soroswap on testnet. Tokens with the same ticker can have different issuers or contract IDs.
 4. Review the quote and maximum spend, then sign **Pay invoice**. The app requires a refresh after 60 seconds on an XLM quote. Check the updated maximum before proceeding. Check the receipt and explorer transaction. Create a fresh invoice to try the other payment path. The receiver can cancel an open invoice from its share page.
@@ -32,7 +32,15 @@ To preview the production build, run `npm run build` followed by `npm run previe
 
 ## Architecture
 
-The [Vite app](web/app.mjs) calls [Stellar RPC](https://soroban-testnet.stellar.org) through the [JavaScript SDK](web/chain.mjs). The [wallet adapter](web/wallet.mjs) checks the network and signing account. The app simulates the invocation and checks that the wallet returned the same transaction body before submitting it. No application server or private keys are required in the frontend.
+The [Vite app](web/app.mjs) calls [Stellar RPC](https://soroban-testnet.stellar.org) through the [JavaScript SDK](web/chain.mjs). The [wallet adapter](web/wallet.mjs) checks the network and signing account. The app simulates the invocation and checks that the wallet returned the same transaction body before submitting it. The extension path requires no application server or bundled secrets.
+
+### Passkey smart wallets
+
+[Smart Account Kit](https://github.com/stellar/smart-account-kit) creates a separate Soroban account per WebAuthn passkey. The [integration](web/passkeys.mjs) pins the account WASM hash and verifier published in [Stellar’s demo configuration](https://github.com/stellar/smart-account-kit/blob/main/demo/.env.example). The existing invoice contract accepts these C-addresses unchanged. Creating a passkey does not import an extension wallet.
+
+The browser generates a disposable fee key in memory. Friendbot funds that account, which submits the kit’s signed deployment and transfers 5,000 test XLM to the smart wallet. A new session may need another Friendbot request. The fee key cannot authorize spending from the wallet. The app checks the expected signer, invoice call, nested token transfers and swap before asking for passkey approval. Each invocation uses the wallet’s default rule. The app simulates again with signed authorization before submitting.
+
+**Testnet only.** The app uses the same site origin and IndexedDB wallet records to reconnect. Keep your passkey and browser profile. Clearing site data, changing domains, private browsing or losing the passkey can prevent access. Cross-device discovery and recovery are disabled. Friendbot availability and rate limits affect setup. The SDK has not been independently audited. Use a standalone browser if the embedded browser blocks passkeys.
 
 | [Soroban contract](src/lib.rs) call | Authorization and effect |
 | --- | --- |
@@ -148,6 +156,12 @@ On 27 December, the browser rerun used separate test signers and verified both e
 
 The XLM test waited for the quote to expire, checked that payment was disabled and requested a new quote. A separate reload test recovered the transaction links for #4 and #11, over 20,000 ledgers apart.
 
+### Passkey browser test
+
+With Chromium installed and the production preview running at localhost port 4173, run `node tests/passkeys.mjs`. This creates two disposable wallets with virtual WebAuthn authenticators and submits real testnet transactions. It checks reconnect after reload, an XLM payment, a direct payment back using the received USDC, receipt links and cancellation. Physical device prompts require separate verification.
+
+The 27 December testnet run passed. [Invoice #15](https://stellar.expert/explorer/testnet/tx/43ad0d90af7902a032cf07e2ce7248385b8843d0179836c50da1a35ce501f613) spent 8.651432 XLM against an 8.7379464 XLM cap. [Invoice #16](https://stellar.expert/explorer/testnet/tx/497cfd573359ea9cc96567426bb47d7379d70fe7c819a61d2f9043caabe901fe) spent 1 test USDC. Both delivered exactly 1 test USDC. Invoice #17 was cancelled.
+
 ### Optional live tests
 
 These commands **submit testnet transactions**. Use two separate funded disposable accounts. Set `TEST_KEYS` to a private directory outside the checkout containing files named `payer` and `receiver`, each holding only its testnet secret seed. Never use mainnet secrets or put seeds in frontend variables. The app itself never needs these files.
@@ -162,7 +176,7 @@ The first script exercises the app's transaction code and checks balances. The s
 ## Limitations and unfinished work
 
 - **Testnet only.** The USDC token is a Soroswap test asset. Pool prices and fees shown here are historical test data. Only this USDC token and the fixed XLM route are supported. The UI uses a fixed 1% XLM allowance. A changed quote or depleted pool can require a retry.
-- **Wallet verification remains open.** Automated payments used disposable signing keys. The production Varial extension approval flow and physical-device wallet handoff still need a manual check.
+- **Wallet verification remains open.** Automated browser checks use virtual passkeys and disposable signing keys. The production Varial extension approval flow and physical-device wallet handoff still need a manual check.
 - **Receipts depend on RPC history.** The invoice stores status. The payer’s tab keeps confirmed transaction details in memory. After a reload or on another device, transaction links and payer details depend on events, which can age out. Testnet resets can invalidate deployment IDs, recorded links and fixtures. There is no archival indexer or automatic restoration flow.
 - **Submission work remains.** The public frontend serves both receipts. Verify the wallet flow on a second device and submit the entry. See the [submission review](SUBMISSION.md). The target is 28 December 2026. The stated deadline is 29 December 2026 at 20:00 UTC.
 - **Scope.** Each invoice has one receiver. Split payments are unimplemented. The contract has not undergone an independent security audit.
